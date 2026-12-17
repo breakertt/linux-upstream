@@ -1,0 +1,17 @@
+svc1 napi=0 tx=37749 drop=0
+svc2 napi=0 tx=37366 drop=0
+svc3 napi=0 tx=37179 drop=0
+svc4 napi=0 tx=36042 drop=0
+svc5 napi=0 tx=36027 drop=0
+svc6 napi=0 tx=36100 drop=0
+svc7 napi=0 tx=38048 drop=0
+svc8 napi=0 tx=40023 drop=0
+cg snd 5183468
+cg svc1 398758
+cg svc2 391347
+cg svc3 393915
+cg svc4 382041
+cg svc5 387914
+cg svc6 387631
+cg svc7 386651
+cg svc8 410457

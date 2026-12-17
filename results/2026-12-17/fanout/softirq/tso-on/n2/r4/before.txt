@@ -1,0 +1,5 @@
+svc1 napi=0 tx=150227 drop=0
+svc2 napi=0 tx=151328 drop=0
+cg snd 5021512
+cg svc1 1529371
+cg svc2 1534666

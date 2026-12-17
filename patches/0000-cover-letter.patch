@@ -1,0 +1,142 @@
+From 0ebec9c37a2a9f2ae6a5b9214375134b5135e4ba Mon Sep 17 00:00:00 2001
+From: Tianyi Gao <tianyi@cloudflare.com>
+Date: Thu, 17 Dec 2026 22:24:41 +0000
+Subject: [PATCH net-next 0/2] veth: use the peer's NAPI for TCP and forwarded
+ skbs
+
+Enabling GRO on a veth device enables NAPI on its RX queues, but not
+all skbs sent by the peer go through it. 47e550e0105b ("veth: refine
+napi usage") [1] added a check in veth_xmit() to avoid the GRO
+overhead. For skbs that GRO is unlikely to aggregate, the check skips
+the NAPI and uses the backlog of the sending CPU. With GRO enabled on
+veth1, the check on veth0 picks the path as follows:
+
+                                              TSO off on    TSO on on
+                                              veth0, or XDP veth0 (the
+  skb                       destructor        on veth1      default)
+  local TCP data            tcp_wfree         NAPI          backlog
+  local TCP pure ACK        __sock_wfree      NAPI          backlog
+  TCP SYN-ACK               sock_edemux       NAPI          backlog
+  TCP SYN-ACK, syncookie    none              NAPI          backlog
+  IPv6 TCP RST, no socket   none              NAPI          backlog
+  AF_XDP in copy mode       xsk_destruct_skb  NAPI          backlog
+  ARP                       none              NAPI          backlog
+  forwarded skbs            none              NAPI          backlog
+  local UDP and ICMP        sock_wfree        NAPI          NAPI (*)
+  local SCTP                sock_wfree        NAPI          NAPI (*)
+  AF_PACKET                 sock_wfree        NAPI          NAPI (*)
+  IPv6 neighbour discovery  sock_wfree        NAPI          NAPI (*)
+  IPv4 TCP RST, no socket   sock_wfree        NAPI          NAPI (*)
+  TCP Fast Open SYN-ACK     sock_wfree        NAPI          NAPI (*)
+
+  (*) only with UDP GRO forwarding or fraglist GRO on veth1,
+      else backlog
+
+The table above shows how complex the path choice is. It also brings
+other problems:
+
+  1. Maintenance. The path is chosen by skb->destructor, which other
+     subsystems own. An unrelated change there can silently move
+     traffic to the other path. The three SYN-ACK rows and the two TCP
+     RST rows show that even one packet type does not take one path.
+
+  2. Threaded NAPI. Since c6d21717a602 ("veth: link RX queues to their
+     NAPI instances") [2], user space can find the NAPI thread of each
+     RX queue and pin it. Skbs on the backlog are still processed on
+     the sending CPU.
+
+  3. Qdisc backpressure. Since dc82a33297fc ("veth: apply qdisc
+     backpressure on full ptr_ring to reduce TX drops") [3], a full
+     ptr_ring stops the TX queue, so a qdisc on veth0 can hold packets.
+     Skbs on the backlog never stop the TX queue. The qdisc never queues
+     them, and they are dropped once the backlog is full.
+
+  4. Reordering. A flow can move between the two paths. For example, a
+     TCP Fast Open SYN-ACK is owned by sock_wfree and can take the
+     ptr_ring, while the data of the same connection takes the backlog.
+
+Patch 1 removes the check. If the peer's RX queue has a NAPI, every
+skb goes through it, as already happens when XDP is attached.
+Patch 2 is a selftest that checks that TCP skbs go through the peer
+NAPI, with and without threaded NAPI.
+
+We have done extensive benchmarking. Two cases below show the effect,
+one with threaded NAPI and one without. Each number is the median of
+five runs. The scripts and raw results are in [4].
+
+The first case shows the gain with threaded NAPI. One sender sends one
+TCP flow to each of one, two, four or eight receivers over veth. Each
+receiver has its own namespace, veth pair and core. The core runs the
+receiver's server and its veth1 NAPI thread. With TSO on veth0 and
+before patch 1, the receive path of every receiver runs on the sending
+core. After it, the receive path runs in the NAPI threads on the
+receiver cores. The table gives the throughput and the busy time of one
+receiver core. The sending core is 100% busy in every run.
+
+                Gbit/s                     receiver core
+  receivers  TSO off  TSO on  TSO on    TSO off  TSO on  TSO on
+             before   before  after     before   before  after
+  1          10.4     21.3    22.0      97.2%    69.6%   86.2%
+  2          10.1     21.2    23.7      48.4%    35.0%   45.2%
+  4          9.9      20.8    25.6      24.2%    17.6%   23.4%
+  8          9.8      20.7    29.2      12.1%    8.8%    11.9%
+
+The patched throughput grows with the number of receivers, while stock
+stays near 21 Gbit/s, the limit of the sending core. Turning TSO off
+also puts the skbs on the NAPI threads, but halves the throughput.
+Without threaded NAPI, this series with TSO on lowers the throughput by
+about 4% compared to stock, because local TCP skbs now go through the
+NAPI poll and GRO.
+
+The second case shows the gain without threaded NAPI. One TCP flow
+arrives over FOU (IPv4 in UDP) in MTU-sized packets. No FOU socket
+exists, so GRO does not merge them. A tc program decapsulates the
+packets and redirects them to veth0 of a pair with GRO on veth1. With
+TSO on veth0 and before patch 1, the segments go to the backlog one by
+one, without GRO. After it, GRO on veth1 merges them before the TCP
+stack. The table gives the throughput, the number of segments that GRO
+merges into one skb, and the busy time of the receiver core. The sending
+core is 100% busy in every run.
+
+                               TSO off  TSO on  TSO on
+                               before   before  after
+  Gbit/s                       7.1      4.3     7.1
+  segments per skb after GRO   23.3     1.0     23.3
+  receiver core                35.0%    57.1%   35.4%
+
+Patch 1 raises the throughput from 4.3 to 7.1 Gbit/s. The sending core
+no longer runs the TCP receive path once per segment, and the receiver
+core drops from 57% to 35% busy.
+
+On a stock kernel, turning TSO off on veth0 also gives this gain. But
+then the throughput of the first case drops by more than 50%. With
+patch 1, we are able to keep TSO on and get near-optimal performance in
+both cases.
+
+With patch 1, an encapsulated TSO skb also goes through the peer's GRO.
+If the peer's namespace has a UDP tunnel socket, GRO leaves
+skb->transport_header on the inner header. A bridge can then forward the
+skb to a NIC with that header. Tunnel GRO already does this today. Bryon
+Fryer's series [5] fixes this in udp_gro_complete(). Its review
+suggested extending the fix to cover skbs that GRO does not merge.
+Locally sent encapsulated TSO skbs are among them.
+
+Link: https://lore.kernel.org/all/cover.1617965243.git.pabeni@redhat.com/ [1]
+Link: https://lore.kernel.org/all/20261115193531.57679-1-tianyi@cloudflare.com/ [2]
+Link: https://lore.kernel.org/all/174559294022.827981.1282809941662942189.stgit@firesoul/ [3]
+Link: https://github.com/breakertt/linux-upstream/tree/veth-threaded-napi-tso-v1 [4]
+Link: https://lore.kernel.org/all/20261112030708.1915665-1-bryon@fryer.io/ [5]
+
+Tianyi Gao (2):
+  veth: use the peer's NAPI for every skb
+  selftests: net: veth: test that TCP skbs go through the peer's NAPI
+
+ drivers/net/veth.c                  | 23 +-----------
+ tools/testing/selftests/net/veth.sh | 54 +++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 22 deletions(-)
+
+
+base-commit: b7b7a42a794cd3db87b993dd6ae806271a039263
+-- 
+2.56.0
+

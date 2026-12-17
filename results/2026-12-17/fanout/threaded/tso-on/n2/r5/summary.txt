@@ -1,0 +1,1 @@
+threaded/tso-on N=2 svc1=10.48 svc2=10.60 total=21.08Gbit/s busy: cpu2=0.04 cpu4=99.99 cpu8=34.78 cpu10=0.04 cpu12=34.99 cpu16=0.04 cpu20=0.04 cpu24=0.04 cpu28=0.05 cg%: snd=100.5 svc1=30.5 svc2=30.7 napi/tx/drop: svc1=0/361166/0 svc2=0/365087/0

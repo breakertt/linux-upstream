@@ -1,0 +1,1 @@
+softirq/tso-off Gbit/s=7.07 busy: cpu4=100.00 cpu8=35.02 b0_tx=14412475 b1_rcv=616197

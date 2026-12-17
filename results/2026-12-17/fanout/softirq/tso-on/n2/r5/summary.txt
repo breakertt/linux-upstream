@@ -1,0 +1,1 @@
+softirq/tso-on N=2 svc1=10.69 svc2=10.51 total=21.20Gbit/s busy: cpu2=0.03 cpu4=99.99 cpu8=35.36 cpu10=0.02 cpu12=34.80 cpu16=0.04 cpu20=0.04 cpu24=0.03 cpu28=0.04 cg%: snd=100.5 svc1=31.0 svc2=30.5 napi/tx/drop: svc1=0/370277/0 svc2=0/364109/0

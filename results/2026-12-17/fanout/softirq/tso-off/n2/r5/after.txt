@@ -1,0 +1,5 @@
+svc1 napi=8056522 tx=8058570 drop=0
+svc2 napi=7990314 tx=7994820 drop=0
+cg snd 17113747
+cg svc1 3848008
+cg svc2 3763687

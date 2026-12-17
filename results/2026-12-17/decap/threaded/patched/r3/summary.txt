@@ -1,0 +1,1 @@
+threaded/patched Gbit/s=6.62 busy: cpu4=99.94 cpu8=72.75 b0_tx=13505946 b1_rcv=449496

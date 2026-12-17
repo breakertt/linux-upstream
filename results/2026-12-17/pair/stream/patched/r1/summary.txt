@@ -1,0 +1,1 @@
+patched stream Gbit/s=20.15 busy: cpu4=100.00 cpu8=68.00 delta: napi_r1=694524 napi_s1=462884 tx_s1=694539 

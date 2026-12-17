@@ -1,0 +1,3 @@
+svc1 napi=981593 tx=981768 drop=0
+cg snd 17041154
+cg svc1 13727459

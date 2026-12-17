@@ -1,0 +1,1 @@
+softirq/patched N=4 svc1=5.20 svc2=5.04 svc3=5.06 svc4=4.91 total=20.21Gbit/s busy: cpu2=0.03 cpu4=100.00 cpu8=17.78 cpu10=0.06 cpu12=17.57 cpu16=17.90 cpu20=17.38 cpu24=0.06 cpu28=0.09 cg%: snd=101.1 svc1=15.5 svc2=15.4 svc3=15.7 svc4=15.2 napi/tx/drop: svc1=180612/180508/0 svc2=175785/175933/0 svc3=177420/177432/0 svc4=171336/171306/0

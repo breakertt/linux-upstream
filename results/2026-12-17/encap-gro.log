@@ -1,0 +1,65 @@
+### encap-gro.sh stock tcp
+module stock srcversion 08EC6850AEDDA63A98CDE0D
+[  5]   0.00-2.00   sec  5.10 GBytes  21.9 Gbits/sec    0             sender
+[  5]   0.00-2.00   sec  5.10 GBytes  21.9 Gbits/sec                  receiver
+@[transport - network, encapsulation, gso_type, gso]: skbs
+@[20, 0, 0, 0]: 2
+@[40, 0, 0, 0]: 3
+@[20, 1, 1, 0]: 83111
+@[20, 1, 2049, 1]: 83700
+a1 napi skbs: 0
+
+### encap-gro.sh patched tcp
+module patched srcversion 0B1C17ADD4D090E1F495D1A
+[  5]   0.00-2.00   sec  5.04 GBytes  21.6 Gbits/sec    0             sender
+[  5]   0.00-2.00   sec  5.04 GBytes  21.6 Gbits/sec                  receiver
+@[transport - network, encapsulation, gso_type, gso]: skbs
+@[20, 0, 0, 0]: 1
+@[40, 0, 0, 0]: 3
+@[70, 1, 1, 0]: 42105
+@[70, 1, 2049, 1]: 102769
+a1 napi skbs: 144889
+
+### encap-gro.sh patched tcp novxh
+module patched srcversion 0B1C17ADD4D090E1F495D1A
+[  5]   0.00-2.00   sec  5.26 GBytes  22.6 Gbits/sec    0             sender
+[  5]   0.00-2.00   sec  5.26 GBytes  22.6 Gbits/sec                  receiver
+@[transport - network, encapsulation, gso_type, gso]: skbs
+@[20, 0, 0, 0]: 1
+@[48, 0, 0, 0]: 1
+@[40, 0, 0, 0]: 3
+@[20, 1, 1, 0]: 60131
+@[20, 1, 2049, 1]: 99325
+a1 napi skbs: 159473
+
+### encap-gro.sh stock udp
+module stock srcversion 08EC6850AEDDA63A98CDE0D
+@[transport - network, encapsulation, gso_type, gso]: skbs
+@[0, 0, 0, 0]: 1
+@[48, 0, 0, 0]: 1
+@[20, 0, 0, 0]: 2
+@[40, 0, 0, 0]: 3
+@[70, 1, 133120, 1]: 2000
+a1 napi skbs: 2014
+
+### encap-gro.sh stock udp novxh
+module stock srcversion 08EC6850AEDDA63A98CDE0D
+@[transport - network, encapsulation, gso_type, gso]: skbs
+@[0, 0, 0, 0]: 1
+@[48, 0, 0, 0]: 2
+@[40, 0, 0, 0]: 3
+@[20, 0, 0, 0]: 3
+@[20, 1, 133120, 1]: 2000
+a1 napi skbs: 2014
+
+### A0_OFF=tso encap-gro.sh stock tcp
+module stock srcversion 08EC6850AEDDA63A98CDE0D
+[  5]   0.00-2.00   sec  2.16 GBytes  9.28 Gbits/sec    0             sender
+[  5]   0.00-2.00   sec  2.16 GBytes  9.28 Gbits/sec                  receiver
+@[transport - network, encapsulation, gso_type, gso]: skbs
+@[48, 0, 0, 0]: 1
+@[20, 0, 0, 0]: 1
+@[40, 0, 0, 0]: 3
+@[70, 1, 1, 0]: 35225
+@[70, 1, 2049, 1]: 35509
+a1 napi skbs: 1664024

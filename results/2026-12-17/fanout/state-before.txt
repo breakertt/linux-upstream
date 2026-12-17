@@ -1,0 +1,21 @@
+Linux node0 7.4.0-rc6-netnext-veth+ #1 SMP PREEMPT_DYNAMIC Wed Dec 16 13:23:08 MST 2026 x86_64 x86_64 x86_64 GNU/Linux
+BOOT_IMAGE=/boot/vmlinuz-7.4.0-rc6-netnext-veth+ root=UUID=ccb0832d-c80e-430f-b248-d117889f1992 ro console=ttyS1,115200 mitigations=off
+smt=off online=0-31 nmi_watchdog=0
+boost=0 hwcr= 32 4b000011 
+cpu4 L3=4-7 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu8 L3=8-11 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu12 L3=12-15 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu16 L3=16-19 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu20 L3=20-23 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu24 L3=24-27 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu28 L3=28-31 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu2 L3=0-3 POLL:disable=0 C1:disable=0 C2:disable=1
+cpu10 L3=8-11 POLL:disable=0 C1:disable=0 C2:disable=1
+inactive
+net.ipv4.tcp_rmem = 4096	131072	33554432
+net.ipv4.tcp_wmem = 4096	16384	4194304
+net.core.rmem_max = 4194304
+net.core.wmem_max = 4194304
+net.ipv4.tcp_congestion_control = cubic
+net.core.default_qdisc = fq_codel
+veth srcversion 08EC6850AEDDA63A98CDE0D

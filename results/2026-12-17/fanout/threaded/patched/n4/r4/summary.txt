@@ -1,0 +1,1 @@
+threaded/patched N=4 svc1=6.20 svc2=6.38 svc3=6.40 svc4=6.39 total=25.37Gbit/s busy: cpu2=0.03 cpu4=99.98 cpu8=23.05 cpu10=0.03 cpu12=23.44 cpu16=23.62 cpu20=23.49 cpu24=0.05 cpu28=0.06 cg%: snd=100.7 svc1=21.2 svc2=21.5 svc3=21.7 svc4=21.6 napi/tx/drop: svc1=188551/188493/0 svc2=191388/191366/0 svc3=191056/191067/0 svc4=190889/190822/0

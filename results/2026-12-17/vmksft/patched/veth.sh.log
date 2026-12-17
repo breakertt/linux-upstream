@@ -1,0 +1,78 @@
+carrier after channel change (up/up)                         ok 
+carrier after channel change (up/down)                       ok 
+carrier after channel change (down/up)                       ok 
+default - gro flag                                           ok 
+        - peer gro flag                                      ok 
+        - tso flag                                           ok 
+        - peer tso flag                                      ok 
+        - aggregation                                        ok 
+        - aggregation with TSO off                           ok 
+with gro on - gro flag                                       ok 
+        - peer gro flag                                      ok 
+        - tso flag                                           ok 
+        - peer tso flag                                      ok 
+        - aggregation with TSO off                           ok 
+gro vs xdp while down - gro flag off                         ok 
+                      - after down                           ok 
+                      - after xdp off                        ok 
+                      - after up                             ok 
+                      - after peer xdp                       ok 
+gro vs xdp while down - gro flag on                          ok 
+                      - after down                           ok 
+                      - after xdp off                        ok 
+                      - after up                             ok 
+                      - after peer xdp                       ok 
+default channels                                             ok 
+with gro enabled on link down - gro flag                     ok 
+        - peer gro flag                                      ok 
+        - tso flag                                           ok 
+        - peer tso flag                                      ok 
+        - peer ndo-xmit                                      ok 
+        - peer ndo-xmit re-armed                             ok 
+        - peer ndo-xmit cleared                              ok 
+        - own ndo-xmit                                       ok 
+        - aggregation with TSO off                           ok 
+xdp_tx to peer with gro on                                   ok 
+tcp with tso on - skbs through napi                          ok 
+        - skbs through threaded napi                         ok 
+queue napi - default                                         ok 
+           - with gro on                                     ok 
+           - fewer rx channels with gro                      ok 
+           - more rx channels with gro                       ok 
+           - same napi ids                                   ok 
+           - with gro and xdp on                             ok 
+           - after xdp off with gro on                       ok 
+           - after gro off                                   ok 
+           - with xdp on                                     ok 
+           - same napi ids                                   ok 
+           - fewer rx channels with xdp                      ok 
+           - more rx channels with xdp                       ok 
+           - same napi ids                                   ok 
+           - after down and up                               ok 
+           - same napi ids                                   ok 
+           - after xdp off                                   ok 
+setting tx channels                                          ok 
+setting both rx and tx channels                              ok 
+bad setting: combined channels                               ok 
+setting invalid channels nr                                  ok 
+bad setting: XDP with RX nr less than TX                     ok 
+bad setting: reducing RX nr below peer TX with XDP set       ok 
+bad setting: increasing peer TX nr above RX with XDP set     ok 
+setting invalid channels nr                                  ok 
+with xdp attached - gro flag                                 ok 
+        - peer gro flag                                      ok 
+        - tso flag                                           ok 
+        - peer tso flag                                      ok 
+        - no aggregation                                     ok 
+        - gro flag with GRO on                               ok 
+        - aggregation                                        ok 
+        - after dev off, flag                                ok 
+        - peer flag                                          ok 
+        - after gro on xdp off, gro flag                     ok 
+        - peer gro flag                                      ok 
+        - tso flag                                           ok 
+        - peer tso flag                                      ok 
+decreasing tx channels with device down                      ok 
+        - aggregation                                        ok 
+increasing tx channels with device down                      ok 
+aggregation again with default and TSO off                   ok 

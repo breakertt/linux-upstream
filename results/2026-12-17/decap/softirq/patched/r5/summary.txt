@@ -1,0 +1,1 @@
+softirq/patched Gbit/s=7.08 busy: cpu4=100.00 cpu8=35.35 b0_tx=14453779 b1_rcv=620243

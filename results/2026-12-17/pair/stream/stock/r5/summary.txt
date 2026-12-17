@@ -1,0 +1,1 @@
+stock stream Gbit/s=21.43 busy: cpu4=100.00 cpu8=71.41 delta: napi_r1=0 napi_s1=0 tx_s1=734473 

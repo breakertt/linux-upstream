@@ -1,0 +1,50 @@
++ T=/usr/src/linux-headers-7.4.0-rc6-netnext-veth
++++ dirname /root/prep.sh
+++ cd /root
+++ pwd
++ P=/root/patches
++ apt-get install -y -q iperf3 jq bc clang llvm libelf-dev libcap-dev ethtool
++ cd /usr/src/linux-headers-7.4.0-rc6-netnext-veth
++ git config user.name 'Tianyi Gao'
++ git config user.email tianyi@cloudflare.com
++ git log --oneline -1
+8bfefbc8a ppp: retire BSD-Compress
++ mod stock
+++ nproc
++ make -s -j32 M=drivers/net
+Skipping BTF generation for veth.ko due to unavailability of vmlinux
++ cp drivers/net/veth.ko /root/veth-stock.ko
++ modinfo -F srcversion /root/veth-stock.ko
+08EC6850AEDDA63A98CDE0D
++ git am /root/patches/0001-veth-use-the-peer-s-NAPI-for-every-skb.patch /root/patches/0002-selftests-net-veth-test-that-TCP-skbs-go-through-the.patch
+Applying: veth: use the peer's NAPI for every skb
+Applying: selftests: net: veth: test that TCP skbs go through the peer's NAPI
++ git log --oneline -3
+f9fbb354a selftests: net: veth: test that TCP skbs go through the peer's NAPI
+2edd85ba3 veth: use the peer's NAPI for every skb
+8bfefbc8a ppp: retire BSD-Compress
++ mod patched
+++ nproc
++ make -s -j32 M=drivers/net
+Skipping BTF generation for veth.ko due to unavailability of vmlinux
++ cp drivers/net/veth.ko /root/veth-patched.ko
++ modinfo -F srcversion /root/veth-patched.ko
+0B1C17ADD4D090E1F495D1A
++ make -s -C tools/power/x86/turbostat
++ cp tools/power/x86/turbostat/turbostat /root/turbostat
++ make -s headers
++ make -s -C tools/testing/selftests/net udpgso_bench_tx udpgso_bench_rx
+Makefile:241: excluding xdp_hw_metadata, bpftool not installed or not working
++ make -s -C tools/testing/selftests/net/lib
+Makefile:14: excluding xskxceiver, bpftool not installed or not working
++ ls -l tools/testing/selftests/net/udpgso_bench_tx tools/testing/selftests/net/udpgso_bench_rx tools/testing/selftests/net/lib/xdp_dummy.bpf.o /root/veth-patched.ko /root/veth-patched-threadedonly.ko /root/veth-patched-unfolded.ko /root/veth-stock.ko /root/turbostat
+-rwxr-xr-x 1 root root  222904 Dec 17 03:49 /root/turbostat
+-rw-r--r-- 1 root root 1101592 Dec 17 03:49 /root/veth-patched.ko
+-rw-r--r-- 1 root root 1104816 Dec 16 14:53 /root/veth-patched-threadedonly.ko
+-rw-r--r-- 1 root root 1104816 Dec 16 13:42 /root/veth-patched-unfolded.ko
+-rw-r--r-- 1 root root 1102112 Dec 17 03:49 /root/veth-stock.ko
+-rw-r--r-- 1 root root    5848 Dec 16 13:42 tools/testing/selftests/net/lib/xdp_dummy.bpf.o
+-rwxr-xr-x 1 root root   40600 Dec 16 13:42 tools/testing/selftests/net/udpgso_bench_rx
+-rwxr-xr-x 1 root root   55376 Dec 16 13:42 tools/testing/selftests/net/udpgso_bench_tx
++ echo PREP-OK
+PREP-OK
